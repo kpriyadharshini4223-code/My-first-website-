@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Capsule | Message to Future</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #080b18;
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: #5734c9;
+    filter: blur(180px);
+    opacity: .3;
+    top: -150px;
+    left: -100px;
+    z-index: -1;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+}
+
+.logo {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+header h1 {
+    font-size: 36px;
+    background: linear-gradient(90deg,#a78bfa,#67e8f9);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+header p {
+    color: #a5a9c5;
+    margin-top: 10px;
+}
+
+.container {
+    width: 90%;
+    max-width: 650px;
+    margin: 20px auto 60px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 50px #0005;
+    backdrop-filter: blur(15px);
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #c4b5fd;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+    color: #ddd;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #343957;
+    border-radius: 10px;
+    outline: none;
+    background: #11162a;
+    color: white;
+    font-size: 15px;
+}
+
+textarea {
+    height: 150px;
+    resize: vertical;
+}
+
+input:focus, textarea:focus {
+    border-color: #a78bfa;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg,#7c3aed,#2563eb);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px #6d28d966;
+}
+
+.capsule {
+    margin-top: 25px;
+    padding: 20px;
+    background: #141a30;
+    border: 1px solid #343957;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.lock {
+    font-size: 45px;
+    margin-bottom: 12px;
+}
+
+#countdown {
+    font-size: 22px;
+    color: #67e8f9;
+    margin: 15px 0;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+#message {
+    white-space: pre-wrap;
+    line-height: 1.7;
+    color: #ddd6fe;
+    text-align: left;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    color: #777d9b;
+    padding: 20px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⏳</div>
+    <h1>TIME CAPSULE</h1>
+    <p>Write today. Discover tomorrow.</p>
+</header>
+
+<div class="container">
+
+    <h2>💌 Create Your Time Capsule</h2>
+
+    <label>Your Name</label>
+    <input type="text" id="name" placeholder="Enter your name">
+
+    <label>Message to Your Future Self</label>
+    <textarea id="letter" placeholder="Dear Future Me..."></textarea>
+
+    <label>Unlock Date</label>
+    <input type="date" id="date">
+
+    <button onclick="createCapsule()">
+        🔒 Seal My Time Capsule
+    </button>
+
+    <div id="result" class="capsule hidden">
+        <div class="lock" id="lock">🔒</div>
+        <h2 id="status">Your capsule is sealed!</h2>
+        <p id="info"></p>
+        <div id="countdown"></div>
+        <div id="message" class="hidden"></div>
+        <button id="deleteBtn" onclick="deleteCapsule()">
+            Delete Capsule
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    Made with ❤️ for your future self.
+</footer>
+
+<script>
+
+let timer;
+
+function createCapsule() {
+
+    const name = document.getElementById("name").value.trim();
+    const letter = document.getElementById("letter").value.trim();
+    const date = document.getElementById("date").value;
+
+    if (!name || !letter || !date) {
+        alert("Please fill all details!");
+        return;
+    }
+
+    const unlock = new Date(date + "T00:00:00");
+
+    if (isNaN(unlock.getTime()) || unlock <= new Date()) {
+        alert("Please select a future date!");
+        return;
+    }
+
+    const capsule = {
+        name: name,
+        letter: letter,
+        date: unlock.getTime()
+    };
+
+    localStorage.setItem("myCapsule", JSON.stringify(capsule));
+
+    showCapsule();
+}
+
+function showCapsule() {
+
+    const saved = localStorage.getItem("myCapsule");
+
+    if (!saved) return;
+
+    const capsule = JSON.parse(saved);
+
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("info").innerText =
+        "Created for " + capsule.name;
+
+    if (timer) clearInterval(timer);
+
+    updateCountdown(capsule);
+
+    timer = setInterval(() => {
+        updateCountdown(capsule);
+    }, 1000);
+}
+
+function updateCountdown(capsule) {
+
+    const now = Date.now();
+    const distance = capsule.date - now;
+
+    if (distance <= 0) {
+
+        document.getElementById("lock").innerText = "🔓";
+        document.getElementById("status").innerText =
+            "Your Time Capsule is Unlocked!";
+
+        document.getElementById("countdown").innerText =
+            "The future is now ❤️";
+
+        document.getElementById("message").classList.remove("hidden");
+        document.getElementById("message").innerText =
+            "Dear " + capsule.name + ",\n\n" + capsule.letter;
+
+        clearInterval(timer);
+        return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((distance / (1000 * 60)) % 60);
+    const seconds = Math.floor((distance / 1000) % 60);
+
+    document.getElementById("countdown").innerText =
+        days + "d : " + hours + "h : " +
+        minutes + "m : " + seconds + "s";
+
+    document.getElementById("lock").innerText = "🔒";
+    document.getElementById("status").innerText =
+        "Your capsule is sealed!";
+}
+
+function deleteCapsule() {
+
+    if (confirm("Delete your Time Capsule?")) {
+        localStorage.removeItem("myCapsule");
+        clearInterval(timer);
+        location.reload();
+    }
+}
+
+// Restore saved capsule after refreshing
+showCapsule();
+
+// Set minimum date to tomorrow
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+
+document.getElementById("date").min =
+    tomorrow.toLocaleDateString("en-CA");
+
+</script>
+
+</body>
+</html>
